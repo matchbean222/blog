@@ -1,6 +1,7 @@
 package com.matchbean.blog.repository;
 
 import com.matchbean.blog.domain.entities.Category;
+import com.matchbean.blog.domain.entities.Post;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -15,4 +16,6 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
     List<Category> findAllWithPostCount();
 
     boolean existsByNameIgnoreCase(String name);
+
+    Category getCategoryById(UUID id);
 }

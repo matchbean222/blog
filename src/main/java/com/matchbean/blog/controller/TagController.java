@@ -1,7 +1,7 @@
 package com.matchbean.blog.controller;
 
 import com.matchbean.blog.domain.dtos.CreateTagRequest;
-import com.matchbean.blog.domain.dtos.TagResponse;
+import com.matchbean.blog.domain.dtos.TagDto;
 import com.matchbean.blog.domain.entities.Tag;
 import com.matchbean.blog.mapper.TagMapper;
 import com.matchbean.blog.service.TagService;
@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/tags")
@@ -24,19 +25,23 @@ public class TagController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TagResponse>>  getAllTags() {
+    public ResponseEntity<List<TagDto>>  getAllTags() {
         List<Tag> tags = tagService.getTags();
-        List<TagResponse> tagResponses = tags.stream().map(tagMapper::toResponse).toList();
-        return ResponseEntity.ok(tagResponses);
+        List<TagDto> tagRespons = tags.stream().map(tagMapper::toResponse).toList();
+        return ResponseEntity.ok(tagRespons);
     }
 
     @PostMapping
-    public ResponseEntity<List<TagResponse>> createTags(
+    public ResponseEntity<List<TagDto>> createTags(
             @Valid @RequestBody CreateTagRequest request) {
         List<Tag> saved = tagService.createTags(request.getNames());
-        List<TagResponse> tagResponses = saved.stream().map(tagMapper::toResponse).toList();
-        return new  ResponseEntity<>(tagResponses, HttpStatus.CREATED);
+        List<TagDto> tagRespons = saved.stream().map(tagMapper::toResponse).toList();
+        return new  ResponseEntity<>(tagRespons, HttpStatus.CREATED);
     }
 
-
+    @DeleteMapping(path = "{id}")
+    public ResponseEntity<Void> deleteTags(@PathVariable UUID id) {
+        tagService.deleteTag(id);
+        return ResponseEntity.noContent().build();
+    }
 }

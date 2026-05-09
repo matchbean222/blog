@@ -3,13 +3,11 @@ package com.matchbean.blog.service.impl;
 import com.matchbean.blog.domain.entities.Tag;
 import com.matchbean.blog.repository.TagRepository;
 import com.matchbean.blog.service.TagService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -47,5 +45,22 @@ public class TagServiceImpl implements TagService {
         }
         saved.addAll(existingTags);
         return saved;
+    }
+
+    @Override
+    @Transactional
+    public void deleteTag(UUID id) {
+        tagRepository.findById(id).ifPresent(tag -> {
+            if (!tag.getPosts().isEmpty()) {
+                throw new IllegalStateException("Cannot delete tag which has posts");
+            }
+            tagRepository.deleteById(id);
+        });
+    }
+
+    @Override
+    public Tag getTagById(UUID id) {
+        return tagRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No tag found with id: " + id));
     }
 }
