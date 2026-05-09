@@ -4,6 +4,7 @@ import com.matchbean.blog.domain.PostStatus;
 import com.matchbean.blog.domain.entities.Category;
 import com.matchbean.blog.domain.entities.Post;
 import com.matchbean.blog.domain.entities.Tag;
+import com.matchbean.blog.domain.entities.User;
 import com.matchbean.blog.repository.CategoryRepository;
 import com.matchbean.blog.repository.PostRepository;
 import com.matchbean.blog.repository.TagRepository;
@@ -49,5 +50,10 @@ public class PostServiceImpl implements PostService {
             return postRepository.findAllByStatusAndTagsContaining(PostStatus.PUBLISHED, tag);
         }
         return postRepository.findAllByStatus(PostStatus.PUBLISHED);
+    }
+
+    @Override
+    public List<Post> getAllDraftsPosts(User user) {
+        return postRepository.findAllByAuthorAndStatus(user, PostStatus.DRAFT);
     }
 }

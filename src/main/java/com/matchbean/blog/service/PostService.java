@@ -1,10 +1,12 @@
 package com.matchbean.blog.service;
 
 import com.matchbean.blog.domain.entities.Post;
+import com.matchbean.blog.domain.entities.User;
 
 import java.util.List;
 import java.util.UUID;
 
 public interface PostService {
     List<Post> getAllPosts(UUID categoryId, UUID tagId);
+    List<Post> getAllDraftsPosts(User user);
 }
