@@ -1,6 +1,7 @@
 package com.matchbean.blog.service;
 
 import com.matchbean.blog.domain.CreatePostRequest;
+import com.matchbean.blog.domain.UpdatePostRequest;
 import com.matchbean.blog.domain.entities.Post;
 import com.matchbean.blog.domain.entities.User;
 
@@ -12,4 +13,7 @@ public interface PostService {
     List<Post> getAllDraftsPosts(User user);
 
     Post createPost(User user, CreatePostRequest createPostRequest);
+
+    // 这里 和Authorization 相关
+    Post updatePost(UUID id, UpdatePostRequest updatePostRequest);
 }

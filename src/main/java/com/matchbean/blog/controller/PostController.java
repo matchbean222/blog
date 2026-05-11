@@ -1,8 +1,10 @@
 package com.matchbean.blog.controller;
 
 import com.matchbean.blog.domain.CreatePostRequest;
+import com.matchbean.blog.domain.UpdatePostRequest;
 import com.matchbean.blog.domain.dtos.CreatePostRequestDto;
 import com.matchbean.blog.domain.dtos.PostDto;
+import com.matchbean.blog.domain.dtos.UpdatePostRequestDto;
 import com.matchbean.blog.domain.entities.Post;
 import com.matchbean.blog.domain.entities.User;
 import com.matchbean.blog.mapper.PostMapper;
@@ -58,5 +60,17 @@ public class PostController {
         Post createdPost = postService.createPost(logggedUser, createPostRequest);
         PostDto dto = postMapper.toDto(createdPost);
         return new ResponseEntity<>(dto, HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PostDto> updatePost(
+            @PathVariable UUID id,
+            @Valid@RequestBody UpdatePostRequestDto dto
+    ) {
+        UpdatePostRequest updatePostRequest = postMapper.toUpdatePostRequest(dto);
+        Post updatePost = postService.updatePost(id, updatePostRequest);
+        PostDto postDto = postMapper.toDto(updatePost);
+        // 更新 状态码 是 OK 200
+        return new ResponseEntity<>(postDto, HttpStatus.OK);
     }
 }

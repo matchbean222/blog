@@ -1,8 +1,10 @@
 package com.matchbean.blog.mapper;
 
 import com.matchbean.blog.domain.CreatePostRequest;
+import com.matchbean.blog.domain.UpdatePostRequest;
 import com.matchbean.blog.domain.dtos.CreatePostRequestDto;
 import com.matchbean.blog.domain.dtos.PostDto;
+import com.matchbean.blog.domain.dtos.UpdatePostRequestDto;
 import com.matchbean.blog.domain.entities.Post;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -17,4 +19,5 @@ public interface PostMapper {
     PostDto toDto(Post post);
 
     CreatePostRequest toCreatePostRequest(CreatePostRequestDto dto);
+    UpdatePostRequest toUpdatePostRequest(UpdatePostRequestDto dto);
 }
