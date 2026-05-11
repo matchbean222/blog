@@ -41,7 +41,6 @@ public class CategoryController {
     public ResponseEntity<CategoryDto> createCategory(
             @RequestBody @Valid CreateCategoryRequest request) {
         Category entity = categoryMapper.toEntity(request);
-        System.out.println(entity);
         Category saved = categoryService.createCategory(entity);
         return new  ResponseEntity<>(categoryMapper.toDto(saved), HttpStatus.CREATED);
     }

@@ -26,7 +26,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    private final Long jwtExpiryMs = 86400_000L;
+    @Value("${jwt.access-expiry-ms:86400000}")
+    private Long jwtAccessExpiryMs;
+
+    @Value("${jwt.refresh-expiry-ms:604800000}")
+    private Long jwtRefreshExpiryMs;
 
     public AuthenticationServiceImpl(AuthenticationManager authenticationManager, UserDetailsService userDetailsService) {
         this.authenticationManager = authenticationManager;
@@ -41,18 +45,28 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     /**
-     * 这个比较冗长一点。背下把，模板代码
-     * @param userDetails User details login user
-     * @return token by jjwt
+     * Generate a JWT token with standard claims (subject, issued-at, expiration).
+     *
+     * @param UserDetails user details of the authenticated user
+     * @return signed JWT token string
      */
     @Override
     public String generateToken(UserDetails userDetails) {
+        return buildToken(userDetails, jwtAccessExpiryMs);
+    }
+
+    @Override
+    public String generateRefreshToken(UserDetails userDetails) {
+        return buildToken(userDetails, jwtRefreshExpiryMs);
+    }
+
+    private String buildToken(UserDetails userDetails, Long expiryMs) {
         Map<String, Object> claims = new HashMap<>();
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + jwtExpiryMs))
+                .setExpiration(new Date(System.currentTimeMillis() + expiryMs))
                 .signWith(getSignKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -60,14 +74,20 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public UserDetails validateToken(String token) {
         String username = extractUsername(token);
-        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-        return userDetails;
+        return userDetailsService.loadUserByUsername(username);
+    }
+
+    @Override
+    public UserDetails validateRefreshToken(String token) {
+        String username = extractUsername(token);
+        return userDetailsService.loadUserByUsername(username);
     }
 
     /**
-     * 这个返回的是 邮箱
-     * @param token jwt
-     * @return email
+     * Extract the username (email) from the JWT token subject claim.
+     *
+     * @param token JWT token
+     * @return email extracted from token subject
      */
     private String extractUsername(String token) {
         Claims claims = Jwts.parserBuilder()

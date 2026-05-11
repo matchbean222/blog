@@ -37,7 +37,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public Post getPostById(UUID id) {
-        return postRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        return postRepository.findByIdWithDetails(id).orElseThrow(EntityNotFoundException::new);
     }
 
     @Override
@@ -78,11 +78,11 @@ public class PostServiceImpl implements PostService {
         newPost.setAuthor(user);
         newPost.setReadingTime(calculateReadingTime(createPostRequest.getContent()));
 
-        // TODO 根据 传进来的参数查找 category, 而不是自己给他提供 正确的，我要判断的，我装傻
+        // Look up category by the provided ID; will throw EntityNotFoundException if invalid
         Category category = categoryService.getCategoryById(createPostRequest.getCategoryId());
         newPost.setCategory(category);
 
-        // TODO 根据传进来的 参数里面带的 好多tagId 来查找 Tag 而不是自己给他提供
+        // Look up tags by the provided IDs; will throw EntityNotFoundException if any ID is invalid
         List<Tag> tagByIds = tagService.getTagByIds(createPostRequest.getTagIds());
         newPost.setTags(new HashSet<>(tagByIds));
         return postRepository.save(newPost);
@@ -91,33 +91,24 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional
     public Post updatePost(UUID id, UpdatePostRequest updatePostRequest) {
-        // 还是和之前一样，装傻，， 根据他传进来的东西做判断
-        // 为什么，因为 这个 id 是他自己传进的，刚才的 创建是我们自己 在系统里获取的。  呃呃呃呃呃！！！
-        Post existingPost = postRepository.findById(id)
+        // Fetch existing post with details; throw if not found
+        Post existingPost = postRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new EntityNotFoundException("Post does not exists with id " + id));
-        // 现在是 已经查询出来了，你传的id对应的 post了。我就装傻 ，你给啥，我就更新啥，我也不去系统获取
+        // Update fields from the request payload
         existingPost.setTitle(updatePostRequest.getTitle());
         existingPost.setContent(updatePostRequest.getContent());
         existingPost.setStatus(updatePostRequest.getStatus());
         existingPost.setReadingTime(calculateReadingTime(updatePostRequest.getContent()));
 
-        // 这个 Category  还是根据 你传进来的 Dto 查找  传进的 dto 里面带一个 CategoryId 根据他来查找
-        // 预测对了，看用户有没有犯傻，
+        // Update category only if the category ID has changed
         if (!existingPost.getCategory().getId().equals(updatePostRequest.getCategoryId())) {
-            // 传进来的两个  id ，  updatePostRequest 东西不匹配
-            // 说明传进来一个新的 dto 说明 用户把 **分类** 改了
             Category newCategory = categoryService.getCategoryById(updatePostRequest.getCategoryId());
             existingPost.setCategory(newCategory);
-        } else {
-            // Do nothing
-            // 因为你传进的东西没有改，我也就不修改了
         }
 
-        // 逻辑是什么   用户会修改 tag  吗，怎么修改，只有删除和 新增 tag 吧
-        // 对一个 集合修改 ，只有 新增 删除
+        // Update tags only if the tag ID set has changed
         Set<UUID> tagIds = existingPost.getTags().stream().map(Tag::getId).collect(Collectors.toSet());
         Set<UUID> updateTagIds = updatePostRequest.getTagIds();
-        // 集合 可以直接相等吗，equals 方法 重写了？
         if (!tagIds.equals(updateTagIds)) {
             List<Tag> tagByIds = tagService.getTagByIds(updateTagIds);
             existingPost.setTags(new HashSet<>(tagByIds));
@@ -128,9 +119,8 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void deletePost(UUID id) {
-        // 如果 传的id 所对应的 post 不存在怎么办 我先查查 有没有，
+        // Verify the post exists before deleting; getPostById will throw if not found
         Post post = getPostById(id);
-        // 因为 getPostById()  已经有异常捕获了，不用管
         postRepository.delete(post);
     }
 

@@ -33,7 +33,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         null,
                         userDetails.getAuthorities());
 
-                // 将这个信息 存入spring security ,下次就可以 从 spring security 里面取了
+                // Store authentication in Spring Security context for subsequent access
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
                 if (userDetails instanceof BlogUserDetails) {

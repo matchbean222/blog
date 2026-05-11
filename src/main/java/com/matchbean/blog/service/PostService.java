@@ -15,7 +15,13 @@ public interface PostService {
 
     Post createPost(User user, CreatePostRequest createPostRequest);
 
-    // 这里 和Authorization 相关
+    /**
+     * Update an existing post by ID.
+     *
+     * @param id                post ID
+     * @param updatePostRequest update payload
+     * @return updated post entity
+     */
     Post updatePost(UUID id, UpdatePostRequest updatePostRequest);
 
     void deletePost(UUID id);

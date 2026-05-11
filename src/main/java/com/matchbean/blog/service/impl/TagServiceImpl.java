@@ -69,7 +69,7 @@ public class TagServiceImpl implements TagService {
 
         List<Tag> foundTags = tagRepository.findAllById(ids);
         if (foundTags.size() != ids.size()) {
-            // 两个不相等 就是有问题，我反正不知道，我反正只管抛ε=ε=ε=(~￣▽￣)~
+            // Some tag IDs were not found in the database
             throw new EntityNotFoundException("Not all specified tag IDs exists");
         }
         return foundTags;

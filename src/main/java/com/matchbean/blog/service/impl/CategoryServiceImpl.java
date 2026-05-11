@@ -27,7 +27,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     public Category createCategory(Category category) {
-        // 这里判断  传进来的 参数 是不是在数据库 已经存在
+        // Check if a category with the same name already exists
         boolean b = categoryRepository.existsByNameIgnoreCase(category.getName());
         if (b) {
             throw new IllegalStateException("Category with name " + category.getName() + " already exists");

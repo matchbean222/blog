@@ -20,10 +20,8 @@ public class UpdatePostRequest {
 
     private String content;
 
-    // 这里为什么传  UUID,而不是  对象
     private UUID categoryId;
 
-    // 还有这里
     private Set<UUID> tagIds = new HashSet<>();
 
     private PostStatus status;

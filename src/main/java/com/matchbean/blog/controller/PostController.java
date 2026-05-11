@@ -70,7 +70,6 @@ public class PostController {
         UpdatePostRequest updatePostRequest = postMapper.toUpdatePostRequest(dto);
         Post updatePost = postService.updatePost(id, updatePostRequest);
         PostDto postDto = postMapper.toDto(updatePost);
-        // 更新 状态码 是 OK 200
         return new ResponseEntity<>(postDto, HttpStatus.OK);
     }
 

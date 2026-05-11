@@ -18,8 +18,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 /**
- * 前端 传的参数，我自己封装起来，不和实体类混淆
- * Dto 里面做验证 validation 淦 打的字好多
+ * DTO for updating an existing post. Contains validation constraints
+ * to ensure data integrity before processing.
  */
 public class UpdatePostRequestDto {
 
@@ -35,12 +35,10 @@ public class UpdatePostRequestDto {
     private String content;
 
     @NotNull(message = "Category ID is required")
-    // 这里为什么传  UUID,而不是  对象
     private UUID categoryId;
 
     @Builder.Default
     @Size(max = 10, message = "Maximum {max} tags allowed")
-    // 还有这里
     private Set<UUID> tagIds = new HashSet<>();
 
     @NotNull(message = "Status is required")

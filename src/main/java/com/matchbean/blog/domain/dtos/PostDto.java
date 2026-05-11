@@ -22,7 +22,6 @@ public class PostDto {
 
     private String content;
 
-    // TODO: Author
     private AuthorDto author;
 
     private CategoryDto  category;

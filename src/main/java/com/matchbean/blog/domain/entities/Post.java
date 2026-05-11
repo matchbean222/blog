@@ -3,6 +3,7 @@ package com.matchbean.blog.domain.entities;
 import com.matchbean.blog.domain.PostStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.RowId;
 
 import java.time.LocalDateTime;
@@ -45,6 +46,7 @@ public class Post {
     private Category category;
 
     @ManyToMany
+    @BatchSize(size = 50)
     @JoinTable(
             name = "post_tags",
             joinColumns = @JoinColumn(name = "post_id"),

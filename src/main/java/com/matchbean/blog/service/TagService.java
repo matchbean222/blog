@@ -12,7 +12,12 @@ public interface TagService {
     void deleteTag(UUID id);
     Tag getTagById(UUID id);
 
-    // TODO 返回值 是 List ，有重复的？  为什么，不知道, 啊 ，我知道了，为了防止用户犯傻 ，传了重复的 Tag
+    /**
+     * Find tags by a set of IDs. Throws EntityNotFoundException if any ID is not found.
+     *
+     * @param ids set of tag IDs
+     * @return list of found Tag entities
+     */
     List<Tag> getTagByIds(Set<UUID> ids );
 
 }
