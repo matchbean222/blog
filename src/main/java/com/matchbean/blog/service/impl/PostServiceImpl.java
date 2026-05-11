@@ -126,11 +126,19 @@ public class PostServiceImpl implements PostService {
         return postRepository.save(existingPost);
     }
 
+    @Override
+    public void deletePost(UUID id) {
+        // 如果 传的id 所对应的 post 不存在怎么办 我先查查 有没有，
+        Post post = getPostById(id);
+        // 因为 getPostById()  已经有异常捕获了，不用管
+        postRepository.delete(post);
+    }
+
     private Integer calculateReadingTime(String content) {
         if (content == null || content.isEmpty()) {
-            return  0;
+            return 0;
         }
         int wordCount = content.trim().split("\\s+").length;
-        return (int) Math.ceil((double)(wordCount / WORD_PER_MINUTE));
+        return (int) Math.ceil((double) (wordCount / WORD_PER_MINUTE));
     }
 }

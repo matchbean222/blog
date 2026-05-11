@@ -17,4 +17,6 @@ public interface PostService {
 
     // 这里 和Authorization 相关
     Post updatePost(UUID id, UpdatePostRequest updatePostRequest);
+
+    void deletePost(UUID id);
 }
