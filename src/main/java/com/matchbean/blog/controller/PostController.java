@@ -1,12 +1,16 @@
 package com.matchbean.blog.controller;
 
+import com.matchbean.blog.domain.CreatePostRequest;
+import com.matchbean.blog.domain.dtos.CreatePostRequestDto;
 import com.matchbean.blog.domain.dtos.PostDto;
 import com.matchbean.blog.domain.entities.Post;
 import com.matchbean.blog.domain.entities.User;
 import com.matchbean.blog.mapper.PostMapper;
 import com.matchbean.blog.service.PostService;
 import com.matchbean.blog.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -43,5 +47,16 @@ public class PostController {
         List<Post> draftsPosts = postService.getAllDraftsPosts(logggedUser);
         List<PostDto> list = draftsPosts.stream().map(postMapper::toDto).toList();
         return ResponseEntity.ok(list);
+    }
+
+    @PostMapping
+    public ResponseEntity<PostDto> createPost(
+            @Valid @RequestBody CreatePostRequestDto request,
+            @RequestAttribute UUID userId) {
+        User logggedUser = userService.getUserById(userId);
+        CreatePostRequest createPostRequest = postMapper.toCreatePostRequest(request);
+        Post createdPost = postService.createPost(logggedUser, createPostRequest);
+        PostDto dto = postMapper.toDto(createdPost);
+        return new ResponseEntity<>(dto, HttpStatus.CREATED);
     }
 }

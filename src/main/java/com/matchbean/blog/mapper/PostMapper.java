@@ -1,5 +1,7 @@
 package com.matchbean.blog.mapper;
 
+import com.matchbean.blog.domain.CreatePostRequest;
+import com.matchbean.blog.domain.dtos.CreatePostRequestDto;
 import com.matchbean.blog.domain.dtos.PostDto;
 import com.matchbean.blog.domain.entities.Post;
 import org.mapstruct.Mapper;
@@ -13,4 +15,6 @@ public interface PostMapper {
     @Mapping(source = "category", target = "category")
     @Mapping(source = "tags", target = "tags")
     PostDto toDto(Post post);
+
+    CreatePostRequest toCreatePostRequest(CreatePostRequestDto dto);
 }
