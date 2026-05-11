@@ -36,6 +36,11 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
+    public Post getPostById(UUID id) {
+        return postRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<Post> getAllPosts(UUID categoryId, UUID tagId) {
         if (categoryId != null && tagId != null) {

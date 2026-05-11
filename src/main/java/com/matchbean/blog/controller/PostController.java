@@ -73,4 +73,13 @@ public class PostController {
         // 更新 状态码 是 OK 200
         return new ResponseEntity<>(postDto, HttpStatus.OK);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PostDto> getPost(
+            @PathVariable UUID id
+    ) {
+        Post post = postService.getPostById(id);
+        PostDto dto = postMapper.toDto(post);
+        return new ResponseEntity<>(dto, HttpStatus.OK);
+    }
 }
